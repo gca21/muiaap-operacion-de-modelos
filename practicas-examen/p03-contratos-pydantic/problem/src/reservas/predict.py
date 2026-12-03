@@ -40,7 +40,14 @@ def main(argv: list[str] | None = None) -> int:
     #   nada en stdout). Si es valida, llama a predecir() e imprime el
     #   resultado en JSON (investiga model_dump_json) y devuelve 0.
     #   Comprobacion: tests/test_cli.py
-    raise NotImplementedError("TODO 7: validar la entrada y predecir")
+    try:
+        data = ReservaEntrada.model_validate(datos)
+        prediction = predecir(data)
+        print(prediction.model_dump_json())
+        return 0
+    except ValidationError as e:
+        print(f"Error: datos de la reserva no validos. {formatear_errores(e)}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

@@ -16,16 +16,17 @@ def clasificar_riesgo(probabilidad: float) -> str:
     return "alto"
 
 
-def predecir(entrada: ReservaEntrada) -> dict:
+def predecir(entrada: ReservaEntrada) -> PrediccionSalida:
     """Calcula la probabilidad de cancelacion y el riesgo de una reserva."""
-    # TODO 6: esta version es la de la practica 2 y devuelve un dict.
+    # 6: esta version es la de la practica 2 y devuelve un dict.
     #   Cambiala para que devuelva un PrediccionSalida (actualiza tambien la
     #   anotacion de tipo). Asi la salida tambien queda validada.
     #   Comprobacion: test_inference.py::test_predecir_devuelve_una_prediccion_salida
     fila = preparar_fila(entrada)
     modelo = cargar_modelo()
     probabilidad = float(modelo.predict_proba(fila)[0][1])
-    return {
+    prediction = {
         "probabilidad_cancelacion": round(probabilidad, 4),
         "riesgo": clasificar_riesgo(probabilidad),
     }
+    return PrediccionSalida.model_validate(prediction)

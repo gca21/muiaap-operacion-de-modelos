@@ -39,7 +39,7 @@ class Respuesta:
 
 def traducir_errores(error: ValidationError) -> list[str]:
     """Convierte los errores de Pydantic en frases con la etiqueta del formulario."""
-    # TODO 1: recorre error.errors() y devuelve una frase por error con el
+    # 1: recorre error.errors() y devuelve una frase por error con el
     #   formato "<etiqueta>: <mensaje>".
     #   - La etiqueta sale de ETIQUETAS usando el primer elemento de
     #     detalle["loc"]. Los errores del model_validator tienen loc == ():
@@ -47,7 +47,20 @@ def traducir_errores(error: ValidationError) -> list[str]:
     #   - Pydantic antepone "Value error, " a los ValueError de tus
     #     validadores: quitalo (investiga str.removeprefix).
     #   Comprobacion: tests/test_gateway.py::test_traducir_*
-    raise NotImplementedError("TODO 1: traducir_errores")
+    mensajes = []
+    for detail in error.errors():
+        ubicacion = detail["loc"]
+        if not ubicacion:
+            clave = "Reserva"
+        else:
+            clave = ubicacion[0]
+            clave = ETIQUETAS.get(clave, str(clave))
+
+        mensaje = detail["msg"].removeprefix("Value error, ")
+        mensajes.append(f"{clave}: {mensaje}")
+
+    return mensajes
+
 
 
 def consultar_modelo(valores: dict) -> Respuesta:
@@ -61,4 +74,18 @@ def consultar_modelo(valores: dict) -> Respuesta:
     #      usuario el texto de la excepcion: puede contener rutas internas;
     #   3) si todo va bien, Respuesta(ok=True, prediccion=...).
     #   Comprobacion: tests/test_gateway.py::test_consulta_* y test_modelo_no_disponible_*
-    raise NotImplementedError("TODO 2: consultar_modelo")
+    try:
+        entrada = ReservaEntrada(**valores)
+    except ValidationError as e:
+        return Respuesta(ok=False, errores=traducir_errores(e))
+    try:
+        prediccion: PrediccionSalida = predecir(entrada)
+        return Respuesta(ok=True, prediccion=prediccion, errores=[])
+    except (ValidationError, FileNotFoundError, ArtefactoIncompatible) as e:
+        return Respuesta(ok=False, errores=[MENSAJE_MODELO_NO_DISPONIBLE])
+
+
+
+if __name__ == "__main__":
+    hola = ValidationError
+    print(hola.errors())

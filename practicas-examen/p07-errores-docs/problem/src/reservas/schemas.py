@@ -21,11 +21,14 @@ EJEMPLO_RESERVA = {
 class ReservaEntrada(BaseModel):
     """Datos de una reserva que recibe el modelo."""
 
-    # TODO 3: anade EJEMPLO_RESERVA como ejemplo del esquema para que /docs lo
+    # 3: anade EJEMPLO_RESERVA como ejemplo del esquema para que /docs lo
     #   muestre al pulsar "Try it out". Investiga el parametro
     #   json_schema_extra de ConfigDict y la clave "examples" (una lista).
     #   Comprobacion: tests/test_documentacion.py::test_reserva_entrada_tiene_un_ejemplo_valido
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={"examples": [EJEMPLO_RESERVA]},
+    )
 
     antelacion_dias: int = Field(ge=0, le=365, description="Dias entre la reserva y la llegada")
     noches: int = Field(ge=1, le=30)

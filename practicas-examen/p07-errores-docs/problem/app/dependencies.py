@@ -17,7 +17,7 @@ MENSAJE_MODELO_NO_DISPONIBLE = "Modelo no disponible"
 
 def obtener_artefacto() -> Artefacto:
     """Devuelve el artefacto del modelo o responde 503 si no se puede cargar."""
-    # TODO 1: ahora mismo, si el modelo no se puede cargar, la excepcion sube
+    # 1: ahora mismo, si el modelo no se puede cargar, la excepcion sube
     #   hasta FastAPI y el cliente recibe un 500 (error interno). Captura los
     #   tres fallos de "modelo no disponible" que ya conoces de P4/P5
     #   (FileNotFoundError, ArtefactoIncompatible y ValidationError del
@@ -27,7 +27,10 @@ def obtener_artefacto() -> Artefacto:
     #   No pongas en detail el texto de la excepcion. Y no captures Exception:
     #   un bug nuestro debe seguir siendo un 500.
     #   Comprobacion: tests/test_errores.py
-    return cargar_modelo()
+    try:
+        return cargar_modelo()
+    except (FileNotFoundError, ArtefactoIncompatible, ValidationError) as e:
+        raise HTTPException(status_code=503, detail=MENSAJE_MODELO_NO_DISPONIBLE)
 
 
 ArtefactoDep = Annotated[Artefacto, Depends(obtener_artefacto)]

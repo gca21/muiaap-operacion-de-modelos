@@ -5,7 +5,9 @@ description = "Modelo de riesgo de cancelacion de reservas de hotel"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.165.1",
     "joblib",
+    "opentelemetry-api<1.46",
     "pandas",
     "pydantic",
     "scikit-learn",
@@ -18,6 +20,7 @@ predecir = "reservas.predict:main"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.0",
     "pytest",
 ]
 

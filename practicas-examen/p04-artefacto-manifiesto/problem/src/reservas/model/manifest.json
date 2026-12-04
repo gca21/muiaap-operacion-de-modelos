@@ -1,0 +1,18 @@
+{
+  "version_modelo": "1.0.0",
+  "fecha_entrenamiento": "2026-12-04T11:16:53.461667Z",
+  "variables": [
+    "antelacion_dias",
+    "noches",
+    "adultos",
+    "ninos",
+    "precio_noche",
+    "cancelaciones_previas",
+    "peticiones_especiales",
+    "canal"
+  ],
+  "metricas": {
+    "f2": 5.2
+  },
+  "version_sklearn": "1.0.0"
+}

@@ -58,24 +58,38 @@ class Respuesta:
 
 def crear_cliente() -> httpx.Client:
     """Cliente HTTP con la URL base, la cabecera X-API-Key y un timeout."""
-    # TODO 1: crea y devuelve un httpx.Client con:
+    # 1: crea y devuelve un httpx.Client con:
     #   - base_url = API_URL (asi luego basta con post("/predict", ...));
     #   - la cabecera "X-API-Key" con API_KEY en headers;
     #   - timeout = TIMEOUT_SEGUNDOS. Sin timeout, si la API se cuelga, la
     #     interfaz se queda esperando para siempre.
     #   Comprobacion: tests/test_gateway.py::test_crear_cliente_usa_la_configuracion
-    raise NotImplementedError("TODO 1: crear_cliente")
+    return httpx.Client(
+        base_url=API_URL,
+        headers={"X-API-Key": API_KEY},
+        timeout=TIMEOUT_SEGUNDOS
+    )
 
 
 def traducir_errores_api(detalle: list[dict]) -> list[str]:
     """Convierte el `detail` de un 422 de FastAPI en frases con la etiqueta del formulario."""
-    # TODO 2: es lo mismo que traducir_errores() de la practica 5, pero ahora
+    # 2: es lo mismo que traducir_errores() de la practica 5, pero ahora
     #   los errores llegan como JSON de la API. Diferencia: en FastAPI `loc`
     #   empieza por "body", p. ej. ["body", "adultos"]; el campo es loc[1].
     #   Los errores del model_validator traen loc == ["body"]: usa "Reserva".
     #   Quita el prefijo "Value error, " del mensaje.
     #   Comprobacion: tests/test_gateway.py::test_traducir_*
-    raise NotImplementedError("TODO 2: traducir_errores_api")
+    errors = []
+    for detail in detalle:
+        loc = detail["loc"]
+        if len(loc) == 1:
+            loc = "Reserva"
+        else:
+            loc = loc[1]
+        loc = loc.capitalize()
+        msg = detail["msg"].removeprefix("Value error, ")
+        errors.append(loc + ": " + msg)
+    return errors
 
 
 def consultar_modelo(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
@@ -99,4 +113,42 @@ def consultar_modelo(valores: dict, cliente: httpx.Client | None = None) -> Resp
     #        503 -> MENSAJE_MODELO_NO_DISPONIBLE
     #        otro -> MENSAJE_ERROR_INESPERADO
     #   Comprobacion: tests/test_gateway.py (bloques TODO 3) y tests/test_app.py
-    raise NotImplementedError("TODO 3: consultar_modelo")
+    close = False
+    if not cliente:
+        cliente = crear_cliente()
+        close = True
+
+    try:
+        response = cliente.post("/predict", json=valores)
+        if response.status_code == 200:
+            return Respuesta(
+                ok=True,
+                prediccion=PrediccionSalida.model_validate(response.json())
+            )
+        elif response.status_code == 422:
+            return Respuesta(
+                ok=False,
+                errores=traducir_errores_api(response.json()["detail"])
+            )
+        elif response.status_code == 401:
+            return Respuesta(
+                            ok=False,
+                            errores=[MENSAJE_NO_AUTORIZADO]
+            )
+        elif response.status_code == 503:
+            return Respuesta(
+                            ok=False,
+                            errores=[MENSAJE_MODELO_NO_DISPONIBLE]
+            )
+        else:
+            return Respuesta(
+                            ok=False,
+                            errores=[MENSAJE_ERROR_INESPERADO]
+            )
+    except httpx.RequestError as e:
+        return Respuesta(ok=False, errores=[MENSAJE_API_NO_DISPONIBLE])
+    except ValidationError as e:
+        return Respuesta(ok=False, errores=[MENSAJE_ERROR_INESPERADO])
+    finally:
+        if close:
+            cliente.close()

@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi",
+    "httpx>=0.29.0",
     "joblib",
     "pandas",
     "pydantic",
@@ -21,7 +22,6 @@ predecir = "reservas.predict:main"
 
 [dependency-groups]
 dev = [
-    "httpx",
     "pytest",
 ]
 

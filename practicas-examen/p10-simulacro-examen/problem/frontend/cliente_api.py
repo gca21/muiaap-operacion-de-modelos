@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 
 import httpx
 from dotenv import load_dotenv
-from pydantic import ValidationError
 
 from envios.schemas import PrediccionSalida
 
@@ -53,15 +52,64 @@ def traducir_errores(detalle: list[dict]) -> list[str]:
 
 def crear_cliente() -> httpx.Client:
     """Cliente con URL base, cabecera X-API-Key y timeout."""
-    # TODO C4a
-    raise NotImplementedError("TODO C4a: crear_cliente")
-
+    client = httpx.Client(
+        base_url=API_URL,
+        headers={"X-API-Key": API_KEY},
+        timeout=TIMEOUT_SEGUNDOS
+    )
+    return client
 
 def consultar(valores: dict, cliente: httpx.Client | None = None) -> Respuesta:
     """POST /predict y traduccion del resultado a una Respuesta."""
-    # TODO C4b: usa el cliente que te pasen o crea uno (y cierralo tu solo
+    # C4b: usa el cliente que te pasen o crea uno (y cierralo tu solo
     #   si lo has creado tu). Traduce el resultado:
     #     200 -> prediccion | 422 -> traducir_errores | 401 | 503 |
     #     API que no responde | cualquier otra cosa
     #   con los mensajes definidos arriba.
-    raise NotImplementedError("TODO C4b: consultar")
+    close = False
+    if not cliente:
+        cliente = crear_cliente()
+        close = True
+
+    try:
+        response = cliente.post("/predict", json=valores)
+        code = response.status_code
+        content = response.json()
+        if code == 200:
+            return Respuesta(
+                ok=True,
+                prediccion=PrediccionSalida.model_validate(content)
+            )
+        elif code == 422:
+            return Respuesta(
+                ok=False,
+                errores=traducir_errores(content["detail"])
+            )
+        elif code == 401:
+            return Respuesta(
+                ok=False,
+                errores=[MENSAJE_NO_AUTORIZADO]
+            )
+        elif code == 503:
+            return Respuesta(
+                ok=False,
+                errores=[MENSAJE_MODELO_NO_DISPONIBLE]
+            )
+        else:
+            return Respuesta(
+                ok=False,
+                errores=[MENSAJE_ERROR_INESPERADO]
+            )
+    except httpx.RequestError:
+        return Respuesta(
+            ok=False,
+            errores=[MENSAJE_API_NO_DISPONIBLE]
+        )
+    except Exception:
+        return Respuesta(
+                ok=False,
+                errores=[MENSAJE_ERROR_INESPERADO]
+        )
+    finally:
+        if close:
+            cliente.close()

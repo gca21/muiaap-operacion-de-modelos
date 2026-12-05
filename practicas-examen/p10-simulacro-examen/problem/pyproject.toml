@@ -10,17 +10,26 @@ dependencies = [
     "joblib",
     "numpy",
     "pandas",
-    "pytest",
     "pydantic",
     "python-dotenv",
     "scikit-learn",
     "streamlit",
+    "uvicorn>=0.54.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.8,<0.11"]
 build-backend = "uv_build"
 
+[project.scripts]
+entrenar = "envios.train:main"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "frontend"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

@@ -3,9 +3,8 @@
 Arranque, desde la raiz del proyecto:  uv run streamlit run frontend/app.py
 Necesita la API en marcha (uv run uvicorn app.main:app).
 """
-import streamlit as st
-
 import cliente_api
+import streamlit as st
 
 COLORES = {"a_tiempo": "green", "riesgo": "orange", "retraso_probable": "red"}
 TEXTOS = {"a_tiempo": "A TIEMPO", "riesgo": "EN RIESGO", "retraso_probable": "RETRASO PROBABLE"}

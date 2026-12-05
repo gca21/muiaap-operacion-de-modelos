@@ -9,6 +9,7 @@ dependencies = [
     "joblib",
     "pandas",
     "pydantic",
+    "python-dotenv>=1.2.4",
     "scikit-learn",
     "streamlit",
     "uvicorn",

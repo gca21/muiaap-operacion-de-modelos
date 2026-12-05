@@ -9,7 +9,7 @@ from reservas.schemas import PrediccionSalida, ReservaEntrada
 # TODO 3a: protege TODAS las rutas de este router con verificar_api_key.
 #   Investiga el parametro `dependencies=[Depends(...)]` de APIRouter.
 #   /health esta en otro router y debe seguir siendo publico.
-router = APIRouter(tags=["prediccion"])
+router = APIRouter(tags=["prediccion"], dependencies=[Depends(verificar_api_key)])
 
 
 # TODO 3b: documenta el 401 en `responses` ("API key incorrecta o ausente") y
@@ -18,7 +18,7 @@ router = APIRouter(tags=["prediccion"])
 @router.post(
     "/predict",
     summary="Predecir riesgo de cancelacion",
-    responses={503: {"description": "Modelo no disponible"}},
+    responses={503: {"description": "Modelo no disponible"}, 401: {"description": "API key incorrecta o ausente"}},
 )
 def predict(entrada: ReservaEntrada, artefacto: ArtefactoDep) -> PrediccionSalida:
     """Calcula la probabilidad de cancelacion y el nivel de riesgo de una reserva.
@@ -26,5 +26,6 @@ def predict(entrada: ReservaEntrada, artefacto: ArtefactoDep) -> PrediccionSalid
     - **200**: prediccion con probabilidad, riesgo (bajo, medio o alto) y version del modelo.
     - **422**: la reserva no cumple el contrato (rangos, canal, campos o capacidad).
     - **503**: el modelo no esta disponible; la peticion puede repetirse mas tarde.
+    La ruta requiere la cabecera X-API-Key
     """
     return predecir(entrada, artefacto)
